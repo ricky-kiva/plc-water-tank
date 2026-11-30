@@ -1,11 +1,16 @@
 # Project: plc-water-tank
 
-Persistent agent instructions for developing, verifying, and maintaining the `plc-water-tank` SCADA/HMI/PLC water tank project.
+Persistent agent instructions for developing, verifying, and maintaining the `plc-water-tank` PLC program for the *Simple Tank Level Monitoring & Control System*.
 
 ## Project Context & Stack
 
 - **Repository Root:** `plc-water-tank` (`plc-water-tank.project`)
-- **Platform & Language:** CODESYS, IEC 61131-3 PLC programming
+- **Repository Scope:** **PLC Program & FactoryForge Simulation integration only.** The WPF/C# (.NET 10) SCADA/HMI application, its testing strategy (xUnit/Reqnroll), and its CI/CD/Release workflows live in a separate repository and are **excluded** here.
+- **Platform & Language:** CODESYS V3.5 (`CODESYS Control Win V3`), IEC 61131-3 Structured Text (ST)
+- **PLC Architecture:** State Machine (`STOPPED`, `RUNNING`, `FAULT`), modular Function Blocks (FBs), and Main POU (`PLC_PRG`) Actions
+- **Simulation:** FactoryForge (`LevelTank` + `AlarmBeacon`) via `factoryforge-sidecar --driver modbus-tcp` (`127.0.0.1:5502`, CODESYS as Modbus TCP Master)
+- **SCADA Interface:** CODESYS Modbus TCP Server (`127.0.0.1:502`, Unit ID `1`) governed by [PLC_SCADA_Integration_Contract.md](PLC_SCADA_Integration_Contract.md)
+- **Constitution & Specs:** [specs/mission.md](specs/mission.md), [specs/tech-stack.md](specs/tech-stack.md), [specs/roadmap.md](specs/roadmap.md)
 - **Primary Development Interface:** `codesys` MCP server (used to inspect, develop, build, debug, and simulate the PLC project)
 - **Skill Definitions:** `.agents/skills/<skill-name>/SKILL.md`
 - **Default Branch:** `main` (do not work directly on `main` for qualifying codebase changes; follow Section 4)
