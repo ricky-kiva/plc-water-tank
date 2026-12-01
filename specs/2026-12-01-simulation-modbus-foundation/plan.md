@@ -15,15 +15,15 @@ Build the simulation scene and CODESYS Modbus TCP I/O foundation in two sequenti
 **Description:** Create the FactoryForge 3D scene with `LevelTank` (`tank`, engineering mode `0.0–100.0 %`) and `AlarmBeacon` (`beacon`), save it in `simulation/` at project root, launch `factoryforge-sidecar connect --driver modbus-tcp -o port 5502`, and verify the startup address map.
 
 **Acceptance Criteria:**
-- [ ] FactoryForge scene is saved in `simulation/` and contains `tank` (`LevelTank`, engineering mode) and `beacon` (`AlarmBeacon`).
-- [ ] `factoryforge-sidecar` binds cleanly on `127.0.0.1:5502`.
-- [ ] Printed tag-to-Modbus map matches [requirements.md](requirements.md) Section 3.
+- [x] FactoryForge scene is saved in `simulation/` and contains `tank` (`LevelTank`, engineering mode) and `beacon` (`AlarmBeacon`).
+- [x] `factoryforge-sidecar` binds cleanly on `127.0.0.1:5502`.
+- [x] Printed tag-to-Modbus map matches [requirements.md](requirements.md) Section 3.
 
 **Verification:**
-- [ ] Manual check: inspect sidecar stdout address table after opening the scene and starting the sidecar.
+- [x] Manual check: inspect sidecar stdout address table after opening the scene and starting the sidecar.
 
 **Dependencies:** None  
-**Files / Artifacts:** `simulation/` (FactoryForge scene file)  
+**Files / Artifacts:** `simulation/tank_level_monitoring.json`  
 **Estimated Scope:** Small (1 scene + CLI verification)
 
 ---
