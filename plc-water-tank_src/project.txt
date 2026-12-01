@@ -3,7 +3,7 @@ Application: Application
 Compiler: 3.5.22.40
 
 [Tasks]
-MainTask: Cyclic, interval t#20ms, priority 1; calls PLC_PRG, PRG_FloatHelperTests
+MainTask: Cyclic, interval t#20ms, priority 1; calls PLC_PRG, PRG_FloatHelperTests, PRG_ControlLogicTests
 
 [Libraries]
 #IoStandard -> IoStandard, 3.5.22.0 (System)
