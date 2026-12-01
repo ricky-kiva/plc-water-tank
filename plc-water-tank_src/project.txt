@@ -1,0 +1,19 @@
+Project: plc-water-tank.project
+Application: Application
+Compiler: 3.5.22.40
+
+[Tasks]
+MainTask: Cyclic, interval t#20ms, priority 1; calls PLC_PRG, PRG_FloatHelperTests
+
+[Libraries]
+#IoStandard -> IoStandard, 3.5.22.0 (System)
+#3SLicense -> 3SLicense, 3.5.22.0 (CODESYS)
+#CAA Device Diagnosis -> CAA Device Diagnosis, 3.5.22.0 (CAA Technical Workgroup)
+#Standard -> Standard, 3.5.22.0 (System)
+#BreakpointLogging -> Breakpoint Logging Functions, 3.5.17.0 (3S - Smart Software Solutions GmbH)
+ModbusFB, 4.5.0.0 (CODESYS)
+
+[Devices]
+Device (type 4096, id 0000 0004, version 3.5.22.40)
+
+[Alarms]

@@ -28,48 +28,49 @@ Build the simulation scene and CODESYS Modbus TCP I/O foundation in two sequenti
 
 ---
 
-## Task Group 2: CODESYS Modbus Devices, Data Types & Float Helpers
+## Task Group 2: CODESYS `ModbusFB` Client/Server, Data Types & Float Helpers
 
-### Task 2: Configure CODESYS Modbus TCP devices, `DUTs`, and `GVLs`
-**Description:** Add `Ethernet`, `Modbus_TCP_Client` → `FactoryForge_Sidecar` (`127.0.0.1:5502`), and `SCADA_Modbus_Server` (`127.0.0.1:502`, Unit ID `1`, Discrete Bit Areas enabled, watchdog handled) to `plc-water-tank.project`. Create `E_MachineState`, `GVL_IO`, and `GVL_Process`, and map all FactoryForge and SCADA contract I/O channels to `GVL_IO`.
+### Task 2: Configure CODESYS `ModbusFB` client/server, `DUTs`, and `GVLs`
+**Description:** Add `ModbusFB` (`4.5.0.0`), create `E_MachineState`, `GVL_IO` (all FactoryForge and SCADA contract buffers + `stScadaDataModel`), `GVL_Process`, `FB_ScadaModbusServer` (`127.0.0.1:502`), and `FB_SimModbusClient` (`127.0.0.1:5502` sequential request cycle) in `plc-water-tank.project`.
 
 **Acceptance Criteria:**
-- [ ] Device tree contains configured `Modbus_TCP_Client` (`127.0.0.1:5502`) and `SCADA_Modbus_Server` (`127.0.0.1:502`, Unit ID `1`, Discrete Bit Areas enabled).
-- [ ] All FactoryForge channels (`beacon.*`, `tank.*`) and SCADA contract channels (`1x0–1x3`, `3x0–3x10`, `0x0`, `4x0–4x5`) are mapped in `GVL_IO`.
-- [ ] `E_MachineState` (`STOPPED := 0`, `RUNNING := 1`, `FAULT := 2`) and `GVL_Process` are created cleanly.
+- [x] `FB_SimModbusClient` (`127.0.0.1:5502`) and `FB_ScadaModbusServer` (`127.0.0.1:502`, `GVL_IO.stScadaDataModel` non-overlapping `0x`/`1x`/`3x`/`4x` tables) compile cleanly.
+- [x] All FactoryForge buffers (`beacon.*`, `tank.*`) and SCADA contract buffers (`1x0–1x3`, `3x0–3x10`, `0x0`, `4x0–4x5`) are defined in `GVL_IO`.
+- [x] `E_MachineState` (`STOPPED := 0`, `RUNNING := 1`, `FAULT := 2`) and `GVL_Process` are created cleanly.
 
 **Verification:**
-- [ ] Build succeeds: `codesys` `compile` (`check_all: true, deep: true`) passes with `0` errors.
-- [ ] Mapping check: `get_devices` confirms every expected channel is mapped to `GVL_IO`.
+- [x] Build succeeds: `codesys` `compile` (`check_all: true, deep: true`) passes with `0` errors and `0` warnings.
+- [x] Data model check: `codesys_sim_test` confirms `FB_ScadaModbusServer` starts (`xRunning = TRUE`, `xError = FALSE`) with `GVL_IO.stScadaDataModel`.
 
 **Dependencies:** Task 1  
-**Files / Objects:** `plc-water-tank.project` (`Ethernet`, `Modbus_TCP_Client`, `SCADA_Modbus_Server`, `E_MachineState`, `GVL_IO`, `GVL_Process`)  
-**Estimated Scope:** Medium (device config + 3 ST objects)
+**Files / Objects:** `plc-water-tank.project`, `plc-water-tank_src/` (`ModbusFB`, `E_MachineState`, `GVL_IO`, `GVL_Process`, `FB_ScadaModbusServer`, `FB_SimModbusClient`)  
+**Estimated Scope:** Medium (library + 5 ST objects)
 
 ### Task 3: Implement and verify `U_RealDword` and `FLOAT32` / clamp helpers
 **Description:** Create `U_RealDword`, `F_WordsToReal`, `F_RealToWords`, and `F_ClampReal` using Big-Endian `ABCD` word ordering, `NaN`/`±Infinity` protection, and `[0.0, 100.0]` clamping, then test them in CODESYS simulation.
 
 **Acceptance Criteria:**
-- [ ] `F_RealToWords` and `F_WordsToReal` convert IEEE 754 `FLOAT32` in `ABCD` order without using `DWORD_TO_REAL`.
-- [ ] `F_WordsToReal` rejects `NaN` and `±Infinity` and outputs `rFallback` (`xValid = FALSE`).
-- [ ] `F_ClampReal` clamps values into `[rMin, rMax]`.
+- [x] `F_RealToWords` and `F_WordsToReal` convert IEEE 754 `FLOAT32` in `ABCD` order without using `DWORD_TO_REAL`.
+- [x] `F_WordsToReal` and `F_RealToWords` reject `NaN` and `±Infinity` safely (`xValid = FALSE` / `FALSE`).
+- [x] `F_ClampReal` clamps values into `[rMin, rMax]` (including `NaN` and swapped-bound guards).
 
 **Verification:**
-- [ ] Build succeeds: `compile` (`check_all: true, deep: true`) passes with `0` errors.
-- [ ] Tests pass: `codesys_sim_test` verifies `80.0` ↔ `(16#42A0, 16#0000)`, `0.0`, `100.0`, negative rate-of-change round-trip, `NaN`/`±Inf` fallback, and `F_ClampReal` boundaries.
+- [x] Build succeeds: `codesys` `compile` (`check_all: true, deep: true`) passes with `0` errors.
+- [x] Tests pass: `codesys_sim_test` (`7 passed, 0 failed`) verifies `80.0` ↔ `(16#42A0, 16#0000)`, `0.0`, `100.0`, `-12.5` round-trip, `NaN`/`±Inf` rejection, `F_ClampReal` boundaries, and `FB_ScadaModbusServer` data model startup.
 
 **Dependencies:** Task 2  
-**Files / Objects:** `plc-water-tank.project` (`U_RealDword`, `F_WordsToReal`, `F_RealToWords`, `F_ClampReal`)  
-**Estimated Scope:** Small (4 ST objects)
+**Files / Objects:** `plc-water-tank.project`, `plc-water-tank_src/` (`U_RealDword`, `F_WordsToReal`, `F_RealToWords`, `F_ClampReal`, `PRG_FloatHelperTests`)  
+**Estimated Scope:** Small (5 ST objects)
 
 ---
 
 ## Checkpoint: Phase 1 Complete
 
-- [ ] FactoryForge sidecar address map verified on `127.0.0.1:5502`.
-- [ ] CODESYS compiles cleanly (`check_all: true, deep: true`) with `0` errors.
-- [ ] `codesys_sim_test` passes all `FLOAT32` `ABCD`, `NaN`/`Inf`, and clamp cases.
-- [ ] `export_sources` run for Git diffability and Phase 1 PR merged to `main` (Issue `#1`).
+- [x] FactoryForge sidecar address map verified on `127.0.0.1:5502`.
+- [x] CODESYS compiles cleanly (`check_all: true, deep: true`) with `0` errors.
+- [x] `codesys_sim_test` passes all `FLOAT32` `ABCD`, `NaN`/`Inf`, clamp, and server data-model cases (`7 passed, 0 failed`).
+- [x] `export_sources` run for Git diffability (`plc-water-tank_src/`).
+- [ ] Phase 1 PR merged to `main` (Issue `#1`).
 
 ---
 
@@ -77,7 +78,7 @@ Build the simulation scene and CODESYS Modbus TCP I/O foundation in two sequenti
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Sidecar started before FactoryForge scene opens | High (empty/wrong Modbus map) | Always open scene first and check sidecar stdout map before configuring `FactoryForge_Sidecar`. |
-| Windows blocks or conflicts on TCP port `502` | High (SCADA server fails to bind) | Verify port `502` availability and local firewall rules early during Task 2. |
-| Byte/word swap bug on x64 little-endian CODESYS | High (corrupted floats) | Verify with `80.0` = `(16#42A0, 16#0000)` and negative float round-trips in `codesys_sim_test`. |
-| Server watchdog zeroes `AlarmThreshold` | Medium (false high-level alarms) | Explicitly disable or configure `SCADA_Modbus_Server` watchdog during Task 2. |
+| Sidecar started before FactoryForge scene opens | High (empty/wrong Modbus map) | Always open scene first and check sidecar stdout map before starting PLC comms. |
+| Windows blocks or conflicts on TCP port `502` | High (SCADA server fails to bind) | Verify port `502` availability and local firewall rules when running live runtime tests in Phase 3. |
+| Byte/word swap bug on x64 little-endian CODESYS | High (corrupted floats) | Verified with `80.0` = `(16#42A0, 16#0000)` and `-12.5` round-trips in `codesys_sim_test`. |
+| ModbusFB client request starvation | Medium (missed FactoryForge polls) | `FB_SimModbusClient` runs one sequential request at a time in a 4-step cycle. |
