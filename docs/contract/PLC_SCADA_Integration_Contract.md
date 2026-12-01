@@ -2,6 +2,7 @@
 
 **System:** Simple Tank Level Monitoring & Control System  
 **Version:** 1.0  
+**Status:** Frozen (`2026-12-01` — verified end-to-end on `CODESYS Control Win V3` + FactoryForge)  
 **Protocol:** Modbus TCP  
 **PLC:** CODESYS V3.5 (`CODESYS Control Win V3`)  
 **SCADA:** WPF / C# (.NET 10)  
