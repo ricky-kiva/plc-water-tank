@@ -13,6 +13,13 @@ VAR
     rAlarmThresh    : REAL := 80.0;
     xAlarmFault     : BOOL := FALSE;
     fbAlarmManager  : FB_AlarmManager;
+
+    // Task Group 2: FB_MachineStateMachine unit harness
+    xSmCommand      : BOOL := FALSE;
+    xSmFault        : BOOL := FALSE;
+    rSmFillCmd      : REAL := 0.0;
+    rSmDrainCmd     : REAL := 0.0;
+    fbStateMachine  : FB_MachineStateMachine;
 END_VAR
 
 IF rRampPerScan <> 0.0 THEN
@@ -30,4 +37,11 @@ fbAlarmManager(
     rTankLevel      := rAlarmLevel,
     rAlarmThreshold := rAlarmThresh,
     xTankFault      := xAlarmFault
+);
+
+fbStateMachine(
+    xMachineCommand := xSmCommand,
+    xTankFault      := xSmFault,
+    rFillCommand    := rSmFillCmd,
+    rDrainCommand   := rSmDrainCmd
 );
