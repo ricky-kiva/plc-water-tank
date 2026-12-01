@@ -9,15 +9,15 @@
 
 ### In Scope
 - FactoryForge 3D scene (`tank` `LevelTank` + `beacon` `AlarmBeacon`) saved in `simulation/` at project root, and `factoryforge-sidecar` Modbus TCP address verification on `127.0.0.1:5502`.
-- CODESYS device tree setup in [plc-water-tank.project](../../plc-water-tank.project):
-  - `Ethernet` (`4.2.0.0`)
-  - `Modbus_TCP_Client` (`4.6.0.0`) → `FactoryForge_Sidecar` (`Modbus TCP Server` `4.6.0.0`, `127.0.0.1:5502`)
-  - `SCADA_Modbus_Server` (`ModbusTCP Server Device` `4.6.0.0`, `127.0.0.1:502`, Unit ID `1`)
+- CODESYS Modbus TCP communication in [plc-water-tank.project](../../plc-water-tank.project) via `ModbusFB` (`4.5.0.0`, approved library addition):
+  - `FB_SimModbusClient` (`ModbusFB.ClientTCP` + sequential `ClientRequest*` cycle → `127.0.0.1:5502`)
+  - `FB_ScadaModbusServer` (`ModbusFB.ServerTCP` + `GVL_IO.stScadaDataModel` → `127.0.0.1:502`, strictly separated `0x`/`1x`/`3x`/`4x` tables)
 - CODESYS application foundation objects:
   - DUTs: `E_MachineState`, `U_RealDword`
   - GVLs: `GVL_IO`, `GVL_Process`
   - Functions: `F_WordsToReal`, `F_RealToWords`, `F_ClampReal`
-- Channel mappings in `GVL_IO` for all FactoryForge tags and all SCADA contract registers.
+  - Test harness: `Tests/PRG_FloatHelperTests`
+- Buffer & data-model mappings in `GVL_IO` for all FactoryForge tags and all SCADA contract registers.
 
 ### Out of Scope
 - Control Function Blocks (`FB_TankMonitor`, `FB_AlarmManager`, `FB_MachineStateMachine`) and `PLC_PRG` control actions (Phase 2).
@@ -43,9 +43,9 @@
   - Input Registers (`3x`, PLC reads): `0..1` = `tank.level` (`FLOAT32 ABCD`)
   - Holding Registers (`4x`, PLC writes): `0..1` = `tank.drain` (`FLOAT32 ABCD`), `2..3` = `tank.fill` (`FLOAT32 ABCD`)
 
-### CODESYS SCADA Modbus Server (`127.0.0.1:502`, Unit ID `1`)
-- **Non-overlapping memory areas:** Enable **Discrete Bit Areas** on `SCADA_Modbus_Server` so Coils (`0x`), Discrete Inputs (`1x`), Input Registers (`3x`), and Holding Registers (`4x`) do not overlay.
-- **Server watchdog:** Configure or disable the built-in communication watchdog deliberately so normal SCADA polling gaps do not zero `AlarmThreshold` in Modbus memory.
+### CODESYS SCADA Modbus Server (`127.0.0.1:502`)
+- **Non-overlapping memory areas:** `GVL_IO.stScadaDataModel` (`ModbusFB.TableDefinitions`) configures four independent memory arrays so Coils (`0x`), Discrete Inputs (`1x`), Input Registers (`3x`), and Holding Registers (`4x`) never overlay.
+- **No watchdog zeroing:** `ModbusFB.ServerTCP` does not zero Holding Registers on polling gaps (`tInactivityInfoTime := 0`).
 - **SCADA register layout:** Must match `docs/contract/PLC_SCADA_Integration_Contract.md` exactly:
   - Discrete Inputs (`1x`): `0` `TankFault`, `1` `HighLevelAlarm`, `2` `AlarmActive`, `3` `SimCommsOk`
   - Input Registers (`3x`): `0..1` `TankLevel`, `2..3` `TankLevelRateOfChange`, `4..5` `ActualFillOutput`, `6..7` `ActualDrainOutput`, `8` `MachineState`, `9` `AlarmCode`, `10` `PlcHeartbeat`
