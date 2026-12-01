@@ -8,7 +8,7 @@
 ## 1. Scope
 
 ### In Scope
-- FactoryForge 3D scene (`tank` `LevelTank` + `beacon` `AlarmBeacon`) and `factoryforge-sidecar` Modbus TCP address verification on `127.0.0.1:5502`.
+- FactoryForge 3D scene (`tank` `LevelTank` + `beacon` `AlarmBeacon`) saved in `simulation/` at project root, and `factoryforge-sidecar` Modbus TCP address verification on `127.0.0.1:5502`.
 - CODESYS device tree setup in [plc-water-tank.project](../../plc-water-tank.project):
   - `Ethernet` (`4.2.0.0`)
   - `Modbus_TCP_Client` (`4.6.0.0`) → `FactoryForge_Sidecar` (`Modbus TCP Server` `4.6.0.0`, `127.0.0.1:5502`)

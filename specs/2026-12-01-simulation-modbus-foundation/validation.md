@@ -8,7 +8,7 @@ Phase 1 is complete and ready to merge into `main` when all checks below pass af
 
 ## 1. FactoryForge & Sidecar Verification
 
-- [ ] FactoryForge scene opens with `tank` (`LevelTank`, engineering mode `0.0–100.0 %`) and `beacon` (`AlarmBeacon`).
+- [ ] FactoryForge scene is saved in `simulation/` at project root and opens with `tank` (`LevelTank`, engineering mode `0.0–100.0 %`) and `beacon` (`AlarmBeacon`).
 - [ ] `factoryforge-sidecar connect --driver modbus-tcp -o port 5502` prints and matches this exact register map:
   - Coils (`0x`): `0` = `beacon.beacon`, `1` = `beacon.horn`
   - Discrete Inputs (`1x`): `0` = `tank.fault`
