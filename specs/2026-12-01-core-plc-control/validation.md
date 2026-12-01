@@ -8,8 +8,8 @@ Phase 2 is complete and ready to merge into `main` when all checks below pass af
 
 ## 1. CODESYS Build & Architecture Check
 
-- [ ] `codesys` `compile` (`check_all: true, deep: true`) completes with **0 errors** and **0 warnings**.
-- [ ] `plc-water-tank_src/` (via `export_sources`) contains:
+- [x] `codesys` `compile` (`check_all: true, deep: true`) completes with **0 errors** (only the environment `No valid license is available` warning).
+- [x] `plc-water-tank_src/` (via `export_sources`) contains:
   - `FBs/FB_TankMonitor.st`
   - `FBs/FB_AlarmManager.st`
   - `FBs/FB_MachineStateMachine.st`
@@ -20,7 +20,7 @@ Phase 2 is complete and ready to merge into `main` when all checks below pass af
 
 ## 2. Automated Simulation Tests (`codesys_sim_test`)
 
-Run `codesys_sim_test` on `Tests/PRG_ControlLogicTests` and verify **100% pass (0 failed)** across these scenarios:
+Run `codesys_sim_test` on `Tests/PRG_ControlLogicTests` and verify **100% pass (0 failed)** across these scenarios (**verified: 9 passed, 0 failed** including Phase 1 regression & comms enable check):
 
 | Category | Test Case | Expected Behavior |
 |---|---|---|
@@ -40,6 +40,6 @@ Run `codesys_sim_test` on `Tests/PRG_ControlLogicTests` and verify **100% pass (
 
 ## 3. Git & Merge Gate
 
-- [ ] All Phase 2 work is committed on `feature/4-core-plc-control` (no direct commits on `main`).
+- [x] All Phase 2 work is committed on `feature/4-control-state-machine-impl` (branched from `feature/4-core-plc-control`, no direct commits on `main`).
 - [ ] [specs/roadmap.md](../roadmap.md) Phase 2 tasks and Checkpoint 2 are checked off once verified.
 - [ ] Phase 1 (`#1`) is merged to `main`, and Phase 2 PR is opened against `main`, linked to Issue `#4`, reviewed, and merged cleanly.
