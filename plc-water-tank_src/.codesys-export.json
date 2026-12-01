@@ -1,0 +1,18 @@
+{
+  "project": "D:\\Projects\\SCADA HMI PLC Water Tank\\source\\plc-water-tank\\plc-water-tank.project",
+  "exported": "2026-12-01T13:04:19.400Z",
+  "files": [
+    "DUTs/E_MachineState.st",
+    "DUTs/U_RealDword.st",
+    "FBs/FB_ScadaModbusServer.st",
+    "FBs/FB_SimModbusClient.st",
+    "Functions/F_ClampReal.st",
+    "Functions/F_RealToWords.st",
+    "Functions/F_WordsToReal.st",
+    "GVLs/GVL_IO.st",
+    "GVLs/GVL_Process.st",
+    "PLC_PRG.st",
+    "Tests/PRG_FloatHelperTests.st",
+    "project.txt"
+  ]
+}

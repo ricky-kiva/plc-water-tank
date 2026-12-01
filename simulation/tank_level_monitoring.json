@@ -1,0 +1,26 @@
+{
+  "name": "tank-level-monitoring",
+  "version": "1.0",
+  "parts": [
+    {
+      "id": "tank",
+      "type": "LevelTank",
+      "position": [1.5, 0.5, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "properties": {
+        "fill_rate": "18",
+        "drain_rate": "22",
+        "capacity": "500"
+      }
+    },
+    {
+      "id": "beacon",
+      "type": "AlarmBeacon",
+      "position": [3.0, 0.5, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "properties": {
+        "rotation_speed": "1.8"
+      }
+    }
+  ]
+}
