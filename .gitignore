@@ -4,7 +4,7 @@ plc-water-tank.~u
 skills-lock.json
 
 # CODESYS generated files
-*.simulation.bootinfo_guids
+*.bootinfo_guids
 *.opt
 *.precompilecache
 
