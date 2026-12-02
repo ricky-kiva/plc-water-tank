@@ -6,14 +6,14 @@
 
 <p align="center">
   <a href="https://www.codesys.com/"><img src="https://img.shields.io/badge/CODESYS-V3.5-800000" alt="CODESYS V3.5"></a>
-  <img src="https://img.shields.io/badge/IEC%2061131--3-Structured%20Text-2B5B84" alt="IEC 61131-3">
-  <img src="https://img.shields.io/badge/Modbus-TCP-1B7F79" alt="Modbus TCP">
+  <a href="https://en.wikipedia.org/wiki/IEC_61131-3"><img src="https://img.shields.io/badge/IEC%2061131--3-ST-2B5B84" alt="IEC 61131-3"></a>
+  <a href="https://www.modbus.org/"><img src="https://img.shields.io/badge/Protocol-Modbus%20TCP-FF8C00" alt="Protocol: Modbus TCP"></a>
   <a href="https://github.com/malgaroshy-maker/factoryforge"><img src="https://img.shields.io/badge/FactoryForge-1.1.1-003366" alt="FactoryForge 1.1.1"></a>
 </p>
 
 CODESYS V3.5 Structured Text (ST) PLC program for monitoring and controlling a simulated water tank over Modbus TCP.
 
-> The companion WPF SCADA/HMI client is available in [ricky-kiva/scada-hmi-water-tank](https://github.com/ricky-kiva/scada-hmi-water-tank).
+> The companion Windows SCADA/HMI client is available in [ricky-kiva/scada-hmi-water-tank](https://github.com/ricky-kiva/scada-hmi-water-tank).
 
 ## Features
 
@@ -42,7 +42,17 @@ CODESYS V3.5 Structured Text (ST) PLC program for monitoring and controlling a s
 - **OS:** Windows 10 or 11 (`x64`).
 - **PLC IDE & runtime:** [CODESYS V3.5](https://www.codesys.com/) (`CODESYS Control Win V3`, `ModbusFB 4.5.0.0`).
 - **3D simulation:** [FactoryForge v1.1.1](https://github.com/malgaroshy-maker/factoryforge) (with `factoryforge-sidecar`).
-- **SCADA client (Optional):** [Simple SCADA & HMI Water Tank](https://github.com/ricky-kiva/scada-hmi-water-tank), or Python 3 for running [`scripts/verify_modbus_e2e.py`](scripts/verify_modbus_e2e.py).
+- **SCADA client (Optional):** [Simple SCADA & HMI Water Tank](https://github.com/ricky-kiva/scada-hmi-water-tank).
+
+## FactoryForge Simulation File
+
+The project includes a FactoryForge 3D water tank simulation.
+
+- **Scene:** [`simulation/tank_level_monitoring.json`](simulation/tank_level_monitoring.json)
+- **Scene components:** `LevelTank` and `AlarmBeacon`
+- **Communication:** Modbus TCP through `factoryforge-sidecar` (`127.0.0.1:5502`)
+
+See [Running with CODESYS & FactoryForge](#running-with-codesys--factoryforge) for setup instructions.
 
 ## Running with CODESYS & FactoryForge
 
