@@ -1,0 +1,175 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Pre-release Quality Gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate release tag format
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          if [[ ! "$TAG_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid SemVer tag '$TAG_NAME'. Expected format: vMAJOR.MINOR.PATCH (optional -prerelease)."
+            exit 1
+          fi
+          echo "Validated release tag: $TAG_NAME"
+
+      - name: Validate FactoryForge simulation scene
+        run: |
+          python3 - <<'EOF'
+          import json
+          from pathlib import Path
+
+          scene_path = Path("simulation/tank_level_monitoring.json")
+          if not scene_path.is_file():
+              raise SystemExit(f"Missing simulation scene: {scene_path}")
+
+          data = json.loads(scene_path.read_text(encoding="utf-8"))
+          if data.get("name") != "tank-level-monitoring":
+              raise SystemExit(f"Unexpected scene name: {data.get('name')!r}")
+
+          parts = {p.get("id"): p.get("type") for p in data.get("parts", [])}
+          expected = {"tank": "LevelTank", "beacon": "AlarmBeacon"}
+          for part_id, part_type in expected.items():
+              if parts.get(part_id) != part_type:
+                  raise SystemExit(f"Expected part {part_id!r} of type {part_type!r}, got {parts.get(part_id)!r}")
+
+          print(f"Validated FactoryForge scene {scene_path} with parts: {parts}")
+          EOF
+
+      - name: Validate CODESYS project and ST sources
+        run: |
+          python3 - <<'EOF'
+          import json
+          from pathlib import Path
+
+          project_file = Path("plc-water-tank.project")
+          if not project_file.is_file() or project_file.stat().st_size == 0:
+              raise SystemExit("Missing or empty plc-water-tank.project")
+
+          src_dir = Path("plc-water-tank_src")
+          export_meta = src_dir / ".codesys-export.json"
+          if not export_meta.is_file():
+              raise SystemExit(f"Missing {export_meta}")
+          json.loads(export_meta.read_text(encoding="utf-8"))
+
+          if not (src_dir / "PLC_PRG.st").is_file():
+              raise SystemExit("Missing plc-water-tank_src/PLC_PRG.st")
+
+          for subdir in ("DUTs", "FBs", "Functions", "GVLs", "PLC_PRG", "Tests"):
+              st_files = list((src_dir / subdir).glob("*.st"))
+              if not st_files:
+                  raise SystemExit(f"No .st files found under {src_dir / subdir}")
+              print(f"Verified {len(st_files)} .st file(s) in {subdir}/")
+          EOF
+
+      - name: Validate Python verification script
+        run: |
+          python3 -m py_compile scripts/verify_modbus_e2e.py
+          python3 scripts/verify_modbus_e2e.py --help >/dev/null
+          echo "Validated scripts/verify_modbus_e2e.py"
+
+      - name: Validate required documentation and repository hygiene
+        run: |
+          for required in \
+            "docs/contract/PLC_SCADA_Integration_Contract.md" \
+            "README.md" \
+            "LICENSE.txt"; do
+            if [ ! -s "$required" ]; then
+              echo "::error::Missing or empty required release file: $required"
+              exit 1
+            fi
+          done
+
+          leaked=$(git ls-files | grep -E '(^|/)\.env(\.|$)|\.(user|userprefs|suo|bak|old|tmp|temp|orig|app|appinfo|bootinfo|compileinfo|opt)$' || true)
+          if [ -n "$leaked" ]; then
+            echo "::error::Tracked generated/sensitive files detected:"
+            echo "$leaked"
+            exit 1
+          fi
+          echo "Documentation and repository hygiene checks passed"
+
+  release:
+    name: Package & Publish Release
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Package release assets
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          mkdir -p dist
+
+          SOURCE_ZIP="plc-water-tank-${TAG_NAME}-source.zip"
+          git archive --format=zip \
+            --prefix="plc-water-tank-${TAG_NAME}/" \
+            -o "dist/${SOURCE_ZIP}" \
+            HEAD
+
+          cp simulation/tank_level_monitoring.json dist/tank_level_monitoring.json
+          cp docs/contract/PLC_SCADA_Integration_Contract.md dist/PLC_SCADA_Integration_Contract.md
+
+          (
+            cd dist
+            sha256sum \
+              "${SOURCE_ZIP}" \
+              "tank_level_monitoring.json" \
+              "PLC_SCADA_Integration_Contract.md" > SHA256SUMS.txt
+          )
+
+          ls -lh dist
+          cat dist/SHA256SUMS.txt
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-assets-${{ github.ref_name }}
+          path: dist/
+          retention-days: 7
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          if [[ "$TAG_NAME" == *-* ]]; then
+            gh release create "$TAG_NAME" dist/* \
+              --verify-tag \
+              --title "$TAG_NAME" \
+              --generate-notes \
+              --prerelease
+          else
+            gh release create "$TAG_NAME" dist/* \
+              --verify-tag \
+              --title "$TAG_NAME" \
+              --generate-notes
+          fi
