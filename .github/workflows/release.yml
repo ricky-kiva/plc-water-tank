@@ -120,20 +120,10 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
 
       - name: Package release assets
-        env:
-          TAG_NAME: ${{ github.ref_name }}
         run: |
           mkdir -p dist
-
-          SOURCE_ZIP="plc-water-tank-${TAG_NAME}-source.zip"
-          git archive --format=zip \
-            --prefix="plc-water-tank-${TAG_NAME}/" \
-            -o "dist/${SOURCE_ZIP}" \
-            HEAD
 
           cp simulation/tank_level_monitoring.json dist/tank_level_monitoring.json
           cp docs/contract/PLC_SCADA_Integration_Contract.md dist/PLC_SCADA_Integration_Contract.md
@@ -141,7 +131,6 @@ jobs:
           (
             cd dist
             sha256sum \
-              "${SOURCE_ZIP}" \
               "tank_level_monitoring.json" \
               "PLC_SCADA_Integration_Contract.md" > SHA256SUMS.txt
           )
